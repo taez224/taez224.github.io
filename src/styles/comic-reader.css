@@ -65,6 +65,17 @@
 .comic-big-slot { display: flex; flex-direction: column; justify-content: center; min-height: 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 .comic-big .comic-viewer { width: 100%; }
 .comic-big .comic-track { aspect-ratio: auto; height: min(calc(100dvh - 136px), 125vw); }
+/* 가로로 돌려 장 높이가 줄어도 표지와 목록 링크의 터치 영역을 함께 확보한다. */
+@container (max-height: 400px) {
+  .comic-big .comic-end-card { padding: 3cqh; }
+  .comic-big .comic-end-next { gap: 2cqh; }
+  .comic-big .comic-end-next strong { font-size: var(--t-ui); }
+  .comic-big .comic-end-list { margin-top: 0; }
+}
+@container (max-height: 230px) {
+  .comic-big .comic-end-label { position: absolute; clip-path: inset(50%); }
+  .comic-big .comic-end-next { grid-template-rows: minmax(0, 1fr) auto; }
+}
 .comic-big .comic-slide > img { cursor: default; }
 .comic-big .comic-step { color: #f4f3ef; }
 .comic-big .comic-position { color: #d6d4cc; }

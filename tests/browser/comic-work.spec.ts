@@ -295,6 +295,30 @@ test('big view keeps the slide across a resize', async ({ page }) => {
   await expect(dialog.locator('.comic-slide:not([inert]) > img')).toHaveAttribute('src', /page-4-blog\.webp$/);
 });
 
+test('landscape readers keep the full end cover visible beside usable navigation', async ({ page }) => {
+  const catalogue = comics.toReversed();
+  for (const [index, comic] of catalogue.entries()) {
+    await page.setViewportSize({ width: 720, height: 320 });
+    await page.goto(`/comics/${comic.slug}/reader/`);
+    const dialog = page.locator('dialog.comic-big[open]');
+    const next = dialog.getByRole('button', { name: '다음 이미지' });
+    for (let i = 0; i < comic.pages.length; i++) await next.click();
+    const end = dialog.getByRole('group', { name: '끝' });
+    const cover = end.locator('img');
+    for (const height of [320, 375, 390]) {
+      await page.setViewportSize({ width: 720, height });
+      await expect(dialog.getByRole('status')).toHaveText('끝');
+      await expect(cover).toBeInViewport({ ratio: 0.99 });
+      const box = (await cover.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual((await end.boundingBox())!.height / 2);
+      expect(box.width / box.height).toBeCloseTo(4 / 5, 2);
+      await expect(end.getByRole('link', { name: '만화 목록' })).toBeInViewport({ ratio: 0.99 });
+    }
+    await cover.click();
+    await expect(page).toHaveURL(`/comics/${catalogue[(index + 1) % catalogue.length]!.slug}/`);
+  }
+});
+
 test('links on the end slide navigate inside the big view', async ({ page }) => {
   await page.goto(workPath + 'reader/');
   const next = page.getByRole('button', { name: '다음 이미지' });
